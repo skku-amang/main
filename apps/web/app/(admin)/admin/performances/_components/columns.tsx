@@ -45,10 +45,31 @@ const FEEDBACK_STAGES: PerformanceStage[] = [
   "DONE"
 ]
 
-const CATEGORY_OPTIONS = Object.values(PerformanceCategory).map((value) => ({
-  label: PERFORMANCE_CATEGORY_LABEL[value],
-  value
-}))
+export const CATEGORY_OPTIONS = Object.values(PerformanceCategory).map(
+  (value) => ({
+    label: PERFORMANCE_CATEGORY_LABEL[value],
+    value
+  })
+)
+
+function booleanColumn(
+  key: "isStartTimeUnknown" | "isEndTimeUnknown",
+  label: string
+): ColumnDef<Performance> {
+  return {
+    accessorKey: key,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title={label} />
+    ),
+    meta: { label, editable: { type: "boolean" } },
+    cell: (ctx) => (
+      <EditableCell
+        cellContext={ctx}
+        displayValue={ctx.row.original[key] ? "O" : "-"}
+      />
+    )
+  }
+}
 
 function linkColumn(
   key: "youtubePlaylistUrl" | "instagramPostUrl",
@@ -227,6 +248,8 @@ export function getColumns(
     linkColumn("youtubePlaylistUrl", "공연 영상"),
     linkColumn("instagramPostUrl", "인스타 공지"),
     ...SCHEDULE_COLUMNS.map(([key, label]) => dateColumn(key, label)),
+    booleanColumn("isStartTimeUnknown", "시작 시각 미확인"),
+    booleanColumn("isEndTimeUnknown", "끝 시각 미확인"),
     {
       id: "stage",
       header: ({ column }) => (

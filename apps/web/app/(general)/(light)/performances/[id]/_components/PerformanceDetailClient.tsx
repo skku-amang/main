@@ -103,7 +103,6 @@ const PerformanceDetailClient = () => {
 
   const startDate = performance.startAt ? new Date(performance.startAt) : null
   const endDate = performance.endAt ? new Date(performance.endAt) : null
-  // 홈페이지 전에 열린 지난 공연은 팀 기록 없이 등록돼 있다
   const hasNoTeamRecord =
     getPerformanceStage(performance) === "DONE" &&
     performance.teams.length === 0
@@ -144,8 +143,15 @@ const PerformanceDetailClient = () => {
 
             {startDate && (
               <InfoItem icon={<Clock className="size-4 shrink-0" />}>
-                {formatTime(startDate)}
-                {endDate && ` ~ ${formatTime(endDate)}`}
+                {performance.isStartTimeUnknown ? (
+                  "시각 미확인"
+                ) : (
+                  <>
+                    {formatTime(startDate)}
+                    {endDate &&
+                      ` ~ ${performance.isEndTimeUnknown ? "미확인" : formatTime(endDate)}`}
+                  </>
+                )}
               </InfoItem>
             )}
 
@@ -198,9 +204,7 @@ const PerformanceDetailClient = () => {
             <PerformanceAdminActions performance={performance} />
           </div>
           {hasNoTeamRecord && (
-            <p className="text-sm text-slate-500">
-              홈페이지가 생기기 전 공연이라 팀 기록이 없어요.
-            </p>
+            <p className="text-sm text-slate-500">등록된 팀 기록이 없어요.</p>
           )}
         </div>
       </div>
