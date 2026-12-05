@@ -61,7 +61,7 @@ flowchart LR
 ```
 
 ```mermaid
-flowchart LR
+flowchart TB
   G[GitHub main] -->|GitHub Actions| I[GHCR 이미지]
   I --> K[Kargo]
   K -->|자동 승격| S[staging]
