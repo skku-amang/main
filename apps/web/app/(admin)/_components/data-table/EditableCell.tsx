@@ -315,7 +315,7 @@ function ImageCellEditor({
         <img
           src={currentUrl}
           alt=""
-          className="h-10 w-8 rounded object-cover"
+          className="h-10 w-8 rounded bg-slate-100 object-contain"
         />
       ) : (
         <span className="text-muted-foreground">-</span>

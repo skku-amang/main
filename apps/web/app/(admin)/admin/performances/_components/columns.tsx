@@ -149,7 +149,7 @@ export function getColumns(
               <img
                 src={ctx.row.original.image}
                 alt="포스터"
-                className="h-10 w-8 rounded object-cover"
+                className="h-10 w-8 rounded bg-slate-100 object-contain"
               />
             ) : (
               "-"
