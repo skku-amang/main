@@ -45,7 +45,7 @@ const PosterImage = ({
     )}
   >
     {src ? (
-      <Image alt={alt} src={src} fill className="object-cover" />
+      <Image alt={alt} src={src} fill className="object-contain" />
     ) : (
       <LuMusic className="size-1/4 text-slate-300" />
     )}

@@ -40,8 +40,8 @@ const PosterImage = ({ alt, src }: { alt: string; src: string | null }) => {
   }
 
   return (
-    <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl">
-      <Image alt={alt} src={src} fill className="object-cover" />
+    <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl bg-slate-100">
+      <Image alt={alt} src={src} fill className="object-contain" />
     </div>
   )
 }
