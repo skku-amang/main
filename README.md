@@ -73,6 +73,7 @@ flowchart TB
 ```
 
 - 웹과 API 이미지는 따로 빌드하지만, 같은 커밋의 이미지를 Kargo가 한 묶음으로 승격합니다. 배포 설정은 [`infra/`](infra/), 클러스터 쪽 정의는 [homelab 레포](https://github.com/manamana32321/homelab)에 있습니다.
+- 왜 홈랩인가: 다른 프로젝트의 서비스도 여럿 돌리고 있었는데, 서비스마다 다른 SaaS에 흩어 두니 관리할 곳이 늘고 학생에게는 요금도 부담이었습니다. 그래서 전부 홈랩 클러스터 하나로 모았고, 아망은 그 위에 올린 서비스 중 하나입니다. 클러스터와 Grafana 같은 관측 도구는 다른 서비스와 같이 씁니다.
 - 에러는 Sentry로, 인프라 지표·로그는 홈랩 Grafana로 보내고, API 트레이스는 양쪽에 같이 보내 로그와 trace ID로 잇습니다 — [ADR-0001](docs/explanation/adr/0001-telemetry-routing.md)
 
 ## 기술적 판단
@@ -81,7 +82,7 @@ flowchart TB
 
 - 문제: "쓰다가 갑자기 로그아웃된다"는 의견이 반복됐습니다. next-auth와 API 클라이언트 등 다섯 곳에서 토큰 갱신이 따로 돌아, 동시에 갱신하면 세션이 사라졌습니다.
 - 결정: next-auth를 걷어내고 백엔드가 httpOnly 쿠키로 토큰을 직접 발급·갱신하게 바꿨습니다 ([#515](https://github.com/skku-amang/main/pull/515), [ADR-0002](docs/explanation/adr/0002-auth-cookie-migration.md)). 이후 Sentry에서 찾은 로그인 페이지 무한 새로고침도 끊었습니다 ([#630](https://github.com/skku-amang/main/pull/630)).
-- 결과: "폰에서 로그인하면 PC가 튕긴다"는 다음 문제는 Redis 기기별 세션([#661](https://github.com/skku-amang/main/pull/661))과 로그인 기기 목록([#673](https://github.com/skku-amang/main/pull/673))으로 풀었습니다. 요청마다 Redis를 조회하지 않고 토큰 서명만 확인해 Redis가 잠깐 멈춰도 로그인이 유지되게 했고, 그 대가로 다른 기기 로그아웃은 최대 1시간 늦게 반영됩니다.
+- 결과: "폰에서 로그인하면 PC가 튕긴다"는 다음 문제는 Redis 기기별 세션([#661](https://github.com/skku-amang/main/pull/661))과 로그인 기기 목록([#673](https://github.com/skku-amang/main/pull/673))으로 풀었습니다. 요청마다 Redis를 조회하지 않고 토큰 서명만 확인해 Redis가 잠깐 멈춰도 로그인이 유지되게 했고, 그 대가로 다른 기기 로그아웃은 최대 1시간 늦게 반영됩니다. 이렇게 고친 뒤로 로그인 문제는 더 들어오지 않습니다.
 
 **2. 배포를 사람 손에서 뺌**
 
@@ -93,7 +94,7 @@ flowchart TB
 
 - 문제: 간담회 설문에 "가끔 bad gateway가 뜬다"는 답이 하나 있었습니다.
 - 결정: 접속 기록 30일을 뒤져 3건(모두 저장 요청)을 찾았고, API 서버가 쉬는 연결을 프록시(Traefik)보다 먼저 끊어서 생기는 경합으로 확인했습니다.
-- 결과: 서버 쪽 유휴 연결 유지 시간을 프록시보다 길게 바꿔 다음 날 고쳤습니다 ([#956](https://github.com/skku-amang/main/pull/956)).
+- 결과: 서버 쪽 유휴 연결 유지 시간을 프록시보다 길게 바꿔 다음 날 고쳤습니다 ([#956](https://github.com/skku-amang/main/pull/956)). 고친 뒤 접속 기록에 502는 0건입니다 (2026-12-05 기준, 약 2주).
 
 **4. 프론트와 백엔드가 같은 타입을 쓰게 함**
 
