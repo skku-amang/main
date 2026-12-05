@@ -16,7 +16,11 @@ import {
 import { useAllTeams } from "@/hooks/api/useTeam"
 import { Performance } from "@repo/shared-types"
 
-import { getColumns, SCHEDULE_COLUMN_KEYS } from "./_components/columns"
+import {
+  CATEGORY_OPTIONS,
+  getColumns,
+  SCHEDULE_COLUMN_KEYS
+} from "./_components/columns"
 import {
   AdminPerformanceForm,
   PerformanceFormDialog,
@@ -162,6 +166,7 @@ export default function PerformancesAdminPage() {
         }}
         createLabel="공연 생성"
         filters={[
+          { columnId: "category", label: "구분", options: CATEGORY_OPTIONS },
           {
             columnId: "location",
             label: "장소",

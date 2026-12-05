@@ -23,9 +23,11 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu"
 import ROUTES from "@/constants/routes"
+import { PerformanceCategory } from "@repo/database/enums"
 import {
   getPerformanceStage,
   Performance,
+  PERFORMANCE_CATEGORY_LABEL,
   PerformanceStage
 } from "@repo/shared-types"
 
@@ -42,6 +44,57 @@ const FEEDBACK_STAGES: PerformanceStage[] = [
   "LINEUP",
   "DONE"
 ]
+
+export const CATEGORY_OPTIONS = Object.values(PerformanceCategory).map(
+  (value) => ({
+    label: PERFORMANCE_CATEGORY_LABEL[value],
+    value
+  })
+)
+
+function booleanColumn(
+  key: "isStartTimeUnknown" | "isEndTimeUnknown",
+  label: string
+): ColumnDef<Performance> {
+  return {
+    accessorKey: key,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title={label} />
+    ),
+    meta: { label, editable: { type: "boolean" } },
+    cell: (ctx) => (
+      <EditableCell
+        cellContext={ctx}
+        displayValue={ctx.row.original[key] ? "O" : "-"}
+      />
+    )
+  }
+}
+
+function linkColumn(
+  key: "youtubePlaylistUrl" | "instagramPostUrl",
+  label: string
+): ColumnDef<Performance> {
+  return {
+    accessorKey: key,
+    header: label,
+    meta: { label, editable: { type: "text" } },
+    cell: (ctx) => (
+      <EditableCell
+        cellContext={ctx}
+        displayValue={
+          ctx.row.original[key] ? (
+            <span className="block max-w-[160px] truncate">
+              {ctx.row.original[key]}
+            </span>
+          ) : (
+            "-"
+          )
+        }
+      />
+    )
+  }
+}
 
 // 진행 순서대로 — 공연 편집 창의 타임라인과 같은 순서
 const SCHEDULE_COLUMNS = [
@@ -105,12 +158,31 @@ export function getColumns(
       )
     },
     {
+      accessorKey: "category",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="구분" />
+      ),
+      meta: {
+        label: "구분",
+        editable: { type: "select", options: CATEGORY_OPTIONS }
+      },
+      cell: (ctx) => (
+        <EditableCell
+          cellContext={ctx}
+          displayValue={PERFORMANCE_CATEGORY_LABEL[ctx.row.original.category]}
+        />
+      ),
+      filterFn: (row, _columnId, filterValue) =>
+        row.original.category === filterValue
+    },
+    {
       id: "feedback",
       header: () => <span className="whitespace-nowrap">피드백</span>,
       meta: { label: "피드백" },
       enableSorting: false,
       cell: ({ row }) =>
-        FEEDBACK_STAGES.includes(getPerformanceStage(row.original)) ? (
+        FEEDBACK_STAGES.includes(getPerformanceStage(row.original)) &&
+        (teamCountMap?.get(row.original.id) ?? 0) > 0 ? (
           <Button variant="outline" size="sm" asChild>
             <Link href={ROUTES.ADMIN.PERFORMANCE_FEEDBACK(row.original.id)}>
               현황
@@ -173,7 +245,11 @@ export function getColumns(
       filterFn: (row, _columnId, filterValue) =>
         row.original.location === filterValue
     },
+    linkColumn("youtubePlaylistUrl", "공연 영상"),
+    linkColumn("instagramPostUrl", "인스타 공지"),
     ...SCHEDULE_COLUMNS.map(([key, label]) => dateColumn(key, label)),
+    booleanColumn("isStartTimeUnknown", "시작 시각 미확인"),
+    booleanColumn("isEndTimeUnknown", "끝 시각 미확인"),
     {
       id: "stage",
       header: ({ column }) => (

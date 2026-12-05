@@ -4,6 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { CalendarDays, Clock, MapPin, Users } from "lucide-react"
+import { FaInstagram, FaYoutube } from "react-icons/fa"
 import { LuMusic } from "react-icons/lu"
 
 import DefaultPageHeader, {
@@ -15,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import ROUTES from "@/constants/routes"
 import { usePerformance } from "@/hooks/api/usePerformance"
 import { useNotificationSubjectRead } from "@/hooks/useNotificationSubjectRead"
+import { getPerformanceStage } from "@repo/shared-types"
 
 import PerformanceAdminActions from "./PerformanceAdminActions"
 
@@ -101,6 +103,9 @@ const PerformanceDetailClient = () => {
 
   const startDate = performance.startAt ? new Date(performance.startAt) : null
   const endDate = performance.endAt ? new Date(performance.endAt) : null
+  const hasNoTeamRecord =
+    getPerformanceStage(performance) === "DONE" &&
+    performance.teams.length === 0
 
   return (
     <div>
@@ -138,8 +143,15 @@ const PerformanceDetailClient = () => {
 
             {startDate && (
               <InfoItem icon={<Clock className="size-4 shrink-0" />}>
-                {formatTime(startDate)}
-                {endDate && ` ~ ${formatTime(endDate)}`}
+                {performance.isStartTimeUnknown ? (
+                  "시각 미확인"
+                ) : (
+                  <>
+                    {formatTime(startDate)}
+                    {endDate &&
+                      ` ~ ${performance.isEndTimeUnknown ? "미확인" : formatTime(endDate)}`}
+                  </>
+                )}
               </InfoItem>
             )}
 
@@ -158,14 +170,42 @@ const PerformanceDetailClient = () => {
           )}
 
           <div className="flex flex-wrap gap-2">
-            {/* 팀 목록 바로가기 */}
-            <Button asChild className="w-fit rounded-full">
-              <Link href={ROUTES.PERFORMANCE.TEAM.LIST(performanceId)}>
-                <Users className="mr-2 size-4" />팀 목록 보기
-              </Link>
-            </Button>
+            {!hasNoTeamRecord && (
+              <Button asChild className="w-fit rounded-full">
+                <Link href={ROUTES.PERFORMANCE.TEAM.LIST(performanceId)}>
+                  <Users className="mr-2 size-4" />팀 목록 보기
+                </Link>
+              </Button>
+            )}
+            {performance.youtubePlaylistUrl && (
+              <Button asChild variant="outline" className="w-fit rounded-full">
+                <a
+                  href={performance.youtubePlaylistUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <FaYoutube className="mr-2 size-4 text-[#FF0000]" />
+                  공연 영상 보기
+                </a>
+              </Button>
+            )}
+            {performance.instagramPostUrl && (
+              <Button asChild variant="outline" className="w-fit rounded-full">
+                <a
+                  href={performance.instagramPostUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <FaInstagram className="mr-2 size-4 text-[#E1306C]" />
+                  인스타 공지 보기
+                </a>
+              </Button>
+            )}
             <PerformanceAdminActions performance={performance} />
           </div>
+          {hasNoTeamRecord && (
+            <p className="text-sm text-slate-500">등록된 팀 기록이 없어요.</p>
+          )}
         </div>
       </div>
     </div>

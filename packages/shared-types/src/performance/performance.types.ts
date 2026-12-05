@@ -1,7 +1,14 @@
-import { Performance, Prisma } from "@repo/database"
+import { Performance, PerformanceCategory, Prisma } from "@repo/database"
 import { publicUserSelector } from "../user/user.types"
 
 export type { Performance }
+
+export const PERFORMANCE_CATEGORY_LABEL: Record<PerformanceCategory, string> = {
+  REGULAR: "정기공연",
+  VACATION: "방학·연합공연",
+  CAMPUS_EVENT: "학교 행사",
+  OTHER: "그 밖의 공연"
+}
 
 export const performanceFindOneInclude = {
   teams: {
