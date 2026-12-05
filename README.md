@@ -68,12 +68,12 @@ flowchart TB
   K -->|사람이 승격| PR[production]
   S & PR -->|ArgoCD| C[홈랩 K3s]
   C -.에러·트레이스.-> SE[Sentry]
-  C -.지표·로그.-> GR[Grafana]
+  C -.지표·로그·트레이스.-> GR[Grafana]
   C -.방문 통계.-> U[Umami]
 ```
 
-- 웹과 API는 따로 빌드·배포합니다. 배포 설정은 [`infra/`](infra/), 클러스터 쪽 정의는 [homelab 레포](https://github.com/manamana32321/homelab)에 있습니다.
-- 에러는 Sentry로, 인프라 지표·로그는 홈랩 Grafana로 나눠 보냅니다 — [ADR-0001](docs/explanation/adr/0001-telemetry-routing.md)
+- 웹과 API 이미지는 따로 빌드하지만, 같은 커밋의 이미지를 Kargo가 한 묶음으로 승격합니다. 배포 설정은 [`infra/`](infra/), 클러스터 쪽 정의는 [homelab 레포](https://github.com/manamana32321/homelab)에 있습니다.
+- 에러는 Sentry로, 인프라 지표·로그는 홈랩 Grafana로 보내고, API 트레이스는 양쪽에 같이 보내 로그와 trace ID로 잇습니다 — [ADR-0001](docs/explanation/adr/0001-telemetry-routing.md)
 
 ## 기술적 판단
 
@@ -81,7 +81,7 @@ flowchart TB
 
 - 문제: "쓰다가 갑자기 로그아웃된다"는 의견이 반복됐습니다. next-auth와 API 클라이언트 등 다섯 곳에서 토큰 갱신이 따로 돌아, 동시에 갱신하면 세션이 사라졌습니다.
 - 결정: next-auth를 걷어내고 백엔드가 httpOnly 쿠키로 토큰을 직접 발급·갱신하게 바꿨습니다 ([#515](https://github.com/skku-amang/main/pull/515), [ADR-0002](docs/explanation/adr/0002-auth-cookie-migration.md)). 이후 Sentry에서 찾은 로그인 페이지 무한 새로고침도 끊었습니다 ([#630](https://github.com/skku-amang/main/pull/630)).
-- 결과: "폰에서 로그인하면 PC가 튕긴다"는 다음 문제는 Redis 기기별 세션([#661](https://github.com/skku-amang/main/pull/661))과 로그인 기기 목록([#673](https://github.com/skku-amang/main/pull/673))으로 풀었습니다. 다른 기기 로그아웃은 Redis 장애에도 동작하도록 최대 1시간 늦게 반영되는 쪽을 골랐습니다.
+- 결과: "폰에서 로그인하면 PC가 튕긴다"는 다음 문제는 Redis 기기별 세션([#661](https://github.com/skku-amang/main/pull/661))과 로그인 기기 목록([#673](https://github.com/skku-amang/main/pull/673))으로 풀었습니다. 요청마다 Redis를 조회하지 않고 토큰 서명만 확인해 Redis가 잠깐 멈춰도 로그인이 유지되게 했고, 그 대가로 다른 기기 로그아웃은 최대 1시간 늦게 반영됩니다.
 
 **2. 배포를 사람 손에서 뺌**
 
@@ -99,7 +99,7 @@ flowchart TB
 
 - 문제: 첫 버전은 Next.js와 Django가 요청·응답 모양을 따로 관리해, 한쪽만 바뀌면 화면이 조용히 깨졌습니다.
 - 결정: 2025년 7월부터 NestJS 모노레포로 옮기고, zod 스키마([`@repo/shared-types`](packages/shared-types/))를 프론트 폼 검증과 백엔드 요청 검증에 같이 쓰고, 공통 API 클라이언트([`@repo/api-client`](packages/api-client/))가 에러까지 타입으로 돌려주게 했습니다.
-- 결과: API 모양이 바뀌면 타입 검사에서 바로 걸립니다.
+- 결과: 요청 모양이 바뀌면 프론트 폼 검증과 백엔드 요청 검증이 같이 바뀌고, 응답 타입도 한 패키지에서 가져다 써서 정의가 두 곳으로 갈라지지 않습니다. 다만 서버 응답을 실행 중에 검증하지는 않습니다.
 
 모바일 예약 화면은 운영진 의견을 받아 하단 탭바([#693](https://github.com/skku-amang/main/pull/693)), 날짜별 예약 양 표시([#710](https://github.com/skku-amang/main/pull/710)), 30분 칸 고르기([#964](https://github.com/skku-amang/main/pull/964)) 순으로 다듬었습니다.
 
