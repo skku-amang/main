@@ -1,36 +1,132 @@
 # AMANG
 
-성균관대학교 밴드 동아리 **AMANG**의 공연 관리 시스템입니다.
+[![CI](https://github.com/skku-amang/main/actions/workflows/ci.yml/badge.svg)](https://github.com/skku-amang/main/actions/workflows/ci.yml)
+[![docs-lint](https://github.com/skku-amang/main/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/skku-amang/main/actions/workflows/docs-lint.yml)
 
-공연(Performance), 팀(Team), 세션(Session), 장비(Equipment) 관리 및 예약 기능을 제공합니다.
+성균관대학교 밴드 동아리 **아망**의 공연 팀 모집과 동아리방 예약을 처리하는 웹 서비스입니다. 2026년 1월부터 부원들이 실제로 쓰고 있습니다.
+
+🔗 **<https://amang.json-server.win>** — 가입 후 운영진 승인이 필요해 부원만 들어갈 수 있습니다. 화면은 아래 스크린샷으로 대신합니다.
+
+<p>
+  <img src="docs/images/readme/home.webp" alt="홈 — 내 동아리방 예약, 모집 중인 공연, 내 팀" width="250">
+  <img src="docs/images/readme/teams.webp" alt="공연 팀 목록 — 팀마다 아직 비어 있는 세션" width="250">
+  <img src="docs/images/readme/reservation.webp" alt="동아리방 예약 — 30분 칸을 누르고, 이미 찬 칸은 못 누름" width="250">
+</p>
+
+<sub>스크린샷은 로컬 시드 데이터로 찍었습니다. 실제 부원 정보는 없습니다.</sub>
+
+## 실제로 쓰이는 정도
+
+운영 DB 기준, 2026-12-05.
+
+| 항목          | 값                                                       |
+| ------------- | -------------------------------------------------------- |
+| 가입한 부원   | 105명 (첫 가입 2026-01-26)                               |
+| 공연 팀       | 74개 (2026년 1학기 35, 2학기 39) · 팀에 참여한 부원 75명 |
+| 동아리방 예약 | 574건 · 예약한 부원 70명                                 |
+
+## 만든 이유
+
+- 공연 팀 모집과 동아리방 예약이 구글 시트와 단체 카톡방으로 돌아갔고, 간부가 매년 바뀌면서 운영 방식도 매년 처음부터 다시 만들어졌습니다.
+- 2024년 첫 버전(Next.js + Django)은 배포까지 가지 못해 아무도 쓰지 못했습니다.
+- 그래서 "부원이 실제로 쓰는 것"을 기준으로 다시 만들어 2026년 1월부터 운영하고 있고, 두 번의 정기공연 팀 모집을 이 서비스로 치렀습니다.
+
+## 주요 기능
+
+**부원**
+
+- 공연 팀 모집 — 곡과 세션(보컬·기타·베이스·드럼·신디 등)별 빈자리를 보고 지원하거나 팀을 만듭니다
+- 동아리방 예약 — 달력에서 날짜별 예약 양을 보고, 30분 칸을 눌러 시간을 고릅니다
+- 알림 — 내 팀 변경·공연 소식을 사이트 안 알림과 웹 푸시로 받습니다
+- 녹음본 피드백 — 다른 팀의 녹음본을 듣고 점수와 코멘트를 남깁니다
+- 로그인 기기 목록 — 다른 기기에서 로그아웃할 수 있습니다
+- 의견 보내기 — 사이트에 대한 버그·건의를 화면 위 버튼으로 바로 보냅니다
+
+**운영진**
+
+- 가입 승인, 공연·팀·기수·세션·장비 관리
+- 피드백 현황 — 어느 팀이 아직 피드백을 안 했는지 확인
+
+## 아키텍처
+
+```mermaid
+flowchart LR
+  B[브라우저] --> W[Next.js 웹]
+  W -->|"@repo/api-client"| A[NestJS API]
+  A -->|Prisma| P[(PostgreSQL)]
+  A --> R[(Redis<br/>기기별 로그인 세션)]
+  A --> M[(MinIO<br/>이미지·녹음본)]
+  A --> E[Resend<br/>인증 메일]
+  A --> N[Web Push]
+```
+
+```mermaid
+flowchart LR
+  G[GitHub main] -->|GitHub Actions| I[GHCR 이미지]
+  I --> K[Kargo]
+  K -->|자동 승격| S[staging]
+  K -->|사람이 승격| PR[production]
+  S & PR -->|ArgoCD| C[홈랩 K3s]
+  C -.에러·트레이스.-> SE[Sentry]
+  C -.지표·로그.-> GR[Grafana]
+  C -.방문 통계.-> U[Umami]
+```
+
+- 웹과 API는 따로 빌드·배포합니다. 배포 설정은 [`infra/`](infra/), 클러스터 쪽 정의는 [homelab 레포](https://github.com/manamana32321/homelab)에 있습니다.
+- 에러는 Sentry로, 인프라 지표·로그는 홈랩 Grafana로 나눠 보냅니다 — [ADR-0001](docs/explanation/adr/0001-telemetry-routing.md)
+
+## 기술적 판단
+
+**1. 로그인을 라이브러리에서 백엔드로 옮김**
+
+- 문제: "쓰다가 갑자기 로그아웃된다"는 의견이 반복됐습니다. next-auth와 API 클라이언트 등 다섯 곳에서 토큰 갱신이 따로 돌아, 동시에 갱신하면 세션이 사라졌습니다.
+- 결정: next-auth를 걷어내고 백엔드가 httpOnly 쿠키로 토큰을 직접 발급·갱신하게 바꿨습니다 ([#515](https://github.com/skku-amang/main/pull/515), [ADR-0002](docs/explanation/adr/0002-auth-cookie-migration.md)). 이후 Sentry에서 찾은 로그인 페이지 무한 새로고침도 끊었습니다 ([#630](https://github.com/skku-amang/main/pull/630)).
+- 결과: "폰에서 로그인하면 PC가 튕긴다"는 다음 문제는 Redis 기기별 세션([#661](https://github.com/skku-amang/main/pull/661))과 로그인 기기 목록([#673](https://github.com/skku-amang/main/pull/673))으로 풀었습니다. 다른 기기 로그아웃은 Redis 장애에도 동작하도록 최대 1시간 늦게 반영되는 쪽을 골랐습니다.
+
+**2. 배포를 사람 손에서 뺌**
+
+- 문제: 혼자 운영하니 배포·백업·점검을 손으로 하면 빠뜨립니다.
+- 결정: main에 머지하면 GitHub Actions가 이미지를 만들고, Kargo가 staging에 자동으로, production에는 버튼 한 번으로 승격하고, ArgoCD가 Git에 적힌 대로 클러스터를 맞춥니다 ([`infra/kargo/`](infra/kargo/)). DB는 매일 백업합니다 ([#564](https://github.com/skku-amang/main/pull/564)).
+- 결과: staging에는 30분마다 가짜 사용자가 팀을 만들고 예약하는 트래픽을 흘려([#766](https://github.com/skku-amang/main/pull/766)), 사람이 누르지 않아도 깨진 곳이 Sentry에 먼저 드러납니다.
+
+**3. 가끔 뜨던 502 찾기**
+
+- 문제: 간담회 설문에 "가끔 bad gateway가 뜬다"는 답이 하나 있었습니다.
+- 결정: 접속 기록 30일을 뒤져 3건(모두 저장 요청)을 찾았고, API 서버가 쉬는 연결을 프록시(Traefik)보다 먼저 끊어서 생기는 경합으로 확인했습니다.
+- 결과: 서버 쪽 유휴 연결 유지 시간을 프록시보다 길게 바꿔 다음 날 고쳤습니다 ([#956](https://github.com/skku-amang/main/pull/956)).
+
+**4. 프론트와 백엔드가 같은 타입을 쓰게 함**
+
+- 문제: 첫 버전은 Next.js와 Django가 요청·응답 모양을 따로 관리해, 한쪽만 바뀌면 화면이 조용히 깨졌습니다.
+- 결정: 2025년 7월부터 NestJS 모노레포로 옮기고, zod 스키마([`@repo/shared-types`](packages/shared-types/))를 프론트 폼 검증과 백엔드 요청 검증에 같이 쓰고, 공통 API 클라이언트([`@repo/api-client`](packages/api-client/))가 에러까지 타입으로 돌려주게 했습니다.
+- 결과: API 모양이 바뀌면 타입 검사에서 바로 걸립니다.
+
+모바일 예약 화면은 운영진 의견을 받아 하단 탭바([#693](https://github.com/skku-amang/main/pull/693)), 날짜별 예약 양 표시([#710](https://github.com/skku-amang/main/pull/710)), 30분 칸 고르기([#964](https://github.com/skku-amang/main/pull/964)) 순으로 다듬었습니다.
+
+다른 결정 기록: [ADR 목록](docs/explanation/adr/) (웹 푸시, 메일 발송 등) · [설계 문서](docs/explanation/design/) (녹음본 피드백, 알림 등)
 
 ## 기술 스택
 
-| 영역         | 기술                                                        |
-| ------------ | ----------------------------------------------------------- |
-| **Frontend** | Next.js 16, React 19, TailwindCSS, Radix UI, TanStack Query |
-| **Backend**  | NestJS 11, Passport (JWT), Prisma ORM                       |
-| **Database** | PostgreSQL 15                                               |
-| **Storage**  | MinIO (S3 호환)                                             |
-| **Infra**    | Turborepo, pnpm, Kubernetes (k3s, 홈랩)                     |
+| 영역            | 기술                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| **Frontend**    | Next.js 16 (App Router), React 19, Tailwind CSS 3, shadcn/ui (Radix), TanStack Query, nuqs |
+| **Backend**     | NestJS 11, Prisma 6, Passport (JWT), zod                                                   |
+| **Data**        | PostgreSQL 16, Redis, MinIO (S3 호환)                                                      |
+| **외부 서비스** | Resend (메일), Web Push                                                                    |
+| **Infra**       | 홈랩 K3s, ArgoCD, Kargo, GitHub Actions, GHCR                                              |
+| **관측**        | Sentry, Grafana (Prometheus · Loki · Tempo), Umami                                         |
+| **Tooling**     | Turborepo, pnpm                                                                            |
 
-## 프로젝트 구조
+## 만든 사람들
 
-```
-apps/
-├── web/          # Next.js 프론트엔드 (포트 3000)
-└── api/          # NestJS 백엔드 (포트 8000)
+- **2024-08 ~** 4인 팀으로 첫 버전 시작 (Next.js + Django). 융합연구학점제 장려상 (2024-12). 함께한 사람: [youngjjju](https://github.com/youngjjju), [EddieDawn](https://github.com/EddieDawn)
+- **2025-07 ~ 2026-04** NestJS 모노레포로 다시 만들고 2026-01 운영 시작. 백엔드 [nhjbest22](https://github.com/nhjbest22), 디자인 [ssukim12](https://github.com/ssukim12), 기획 yungs
+- **2026-04 ~** [manamana32321](https://github.com/manamana32321) 혼자 개발·운영 (기획·디자인·프론트·백엔드·인프라)
+- **2026-11 ~** 간담회에서 부원 1명이 합류
 
-packages/
-├── database/     # Prisma 스키마 및 클라이언트
-├── shared-types/ # Zod 스키마 · TypeScript 타입 (프론트/백엔드 공유)
-├── api-client/   # API 클라이언트 클래스
-├── ui/           # 공유 UI 컴포넌트
-├── eslint-config/
-└── typescript-config/
-```
+팀 분담 기록은 [docs/explanation/team.md](docs/explanation/team.md)에 있습니다.
 
-## 빠른 시작
+## 개발하기
 
 ```bash
 git clone https://github.com/skku-amang/main.git
@@ -41,21 +137,36 @@ pnpm dev
 
 자세한 안내는 [처음 시작하기](docs/tutorials/getting-started.md)를 참고하세요.
 
-## 문서
+### 프로젝트 구조
+
+```
+apps/
+├── web/          # Next.js 프론트엔드
+└── api/          # NestJS 백엔드
+
+packages/
+├── database/     # Prisma 스키마 및 클라이언트
+├── shared-types/ # Zod 스키마 · TypeScript 타입 (프론트/백엔드 공유)
+├── api-client/   # API 클라이언트 클래스
+├── ui/           # 공유 UI 컴포넌트
+├── eslint-config/
+└── typescript-config/
+
+infra/            # Kubernetes 매니페스트, Kargo 파이프라인, Terraform
+```
+
+### 문서
 
 문서는 [Diátaxis](https://diataxis.fr/) 체계로 [`docs/`](docs/)에 정리되어 있습니다.
 
 - 📖 [처음 시작하기](docs/tutorials/getting-started.md) — 개발 환경 세팅
 - 🔧 [기여하기](docs/how-to/contributing.md) — 이슈 → 브랜치 → PR 워크플로
 - 📚 [명령어](docs/reference/commands.md) · [도메인 모델](docs/reference/domain-model.md) · [용어집](docs/reference/glossary.md)
-- 💡 [팀 분담](docs/explanation/team.md) · [아키텍처 결정(ADR)](docs/explanation/adr/) · [설계 문서](docs/explanation/design/)
+- 💡 [아키텍처 결정(ADR)](docs/explanation/adr/) · [설계 문서](docs/explanation/design/) · [로드맵](docs/explanation/roadmap.md)
 
 전체 목차는 [docs/README.md](docs/README.md)에 있습니다.
 
-## 커뮤니케이션
+### 소통
 
-| 채널                                                       | 용도                   |
-| ---------------------------------------------------------- | ---------------------- |
-| [GitHub Issues](https://github.com/skku-amang/main/issues) | 버그 리포트, 기능 제안 |
-| Slack (Amang-Homepage)                                     | 실시간 소통            |
-| Notion (아망 워크스페이스)                                 | 기획, 회의록, 문서     |
+- 버그·기능 제안: [GitHub Issues](https://github.com/skku-amang/main/issues)
+- 부원 의견: 사이트 안 **의견 보내기** 버튼
