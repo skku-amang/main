@@ -43,6 +43,7 @@ const PLAYLIST_ID_REGEX = /^[A-Za-z0-9_-]{10,64}$/
 export function extractYoutubePlaylistId(url: string): string | null {
   try {
     const parsed = new URL(url)
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null
     if (!YOUTUBE_HOSTNAMES.has(parsed.hostname)) return null
     const playlistId = parsed.searchParams.get("list")
     return playlistId && PLAYLIST_ID_REGEX.test(playlistId) ? playlistId : null

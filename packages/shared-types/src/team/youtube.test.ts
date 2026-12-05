@@ -187,6 +187,14 @@ describe("getYoutubeThumbnailUrl", () => {
 })
 
 describe("extractYoutubePlaylistId", () => {
+  it("웹 주소가 아니면 null을 반환한다", () => {
+    expect(
+      extractYoutubePlaylistId(
+        "ftp://www.youtube.com/playlist?list=PLOaTo0hr14hM"
+      )
+    ).toBeNull()
+  })
+
   it("재생목록 페이지 URL에서 재생목록 ID를 추출한다", () => {
     expect(
       extractYoutubePlaylistId(
