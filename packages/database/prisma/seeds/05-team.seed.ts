@@ -1,4 +1,5 @@
 import { PrismaClient, SessionName } from "../../generated/prisma"
+import { NOT_ARCHIVE } from "./data/performance-archive"
 import { getRandomInt, getRandomItems, getRandomBoolean } from "./utils"
 
 export const seedTeam = async (prisma: PrismaClient) => {
@@ -15,7 +16,9 @@ export const seedTeam = async (prisma: PrismaClient) => {
       isAdmin: false
     }
   })
-  const performances = await prisma.performance.findMany()
+  const performances = await prisma.performance.findMany({
+    where: NOT_ARCHIVE
+  })
   const sessions = await prisma.session.findMany()
 
   if (
