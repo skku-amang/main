@@ -14,6 +14,9 @@
 
 - 데이터: `Performance` 엔티티 ([schema.prisma:123-148](../../packages/database/prisma/schema.prisma#L123-L148))
 - 한 공연 안에 다수의 Team
+- 구분(`PerformanceCategory`): 정기공연(`REGULAR`) / 방학·연합공연(`VACATION`) / 학교 행사(`CAMPUS_EVENT`, 학교·학과 행사 무대) / 그 밖의 공연(`OTHER`, OB 공연 등). 공연 목록의 지난 공연은 처음에 정기·방학 공연만 보여 준다
+- 기록 링크: 공연 영상 유튜브 재생목록(`youtubePlaylistUrl`), 인스타 공지 게시물(`instagramPostUrl`). 홈페이지가 생기기 전 공연은 팀 기록 없이 이 링크로만 남는다
+- 시각 미확인(`isStartTimeUnknown` / `isEndTimeUnknown`): 기록을 못 찾아 시각을 짐작으로 넣은 공연. 화면엔 "시각 미확인" 또는 "17:00 ~ 미확인"으로 보인다. 단계 계산에는 짐작한 시각을 그대로 쓴다
 
 ### Team / 팀
 
@@ -123,6 +126,7 @@ peer review 패턴. 본인 팀 외 모든 팀에 피드백 미참여 시 본인 
 
 ## 변경 이력
 
+- **2026-12-06**: 공연 구분(정기공연/방학·연합공연/학교 행사/그 밖의 공연)·기록 링크(유튜브 재생목록·인스타 공지)·시각 미확인 표시 추가 ([#975](https://github.com/skku-amang/main/issues/975)).
 - **2026-10-30**: 공연 라이프사이클 6→7단계(`LINEUP` 추가), 단계는 날짜에서 계산, 녹음본 필드 `recordingUrl` ([피드백 시스템 설계](../explanation/design/feedback-system-design.md)).
 - **2026-10-14**: "의견 보내기(Suggestion)" 추가 — 개발자 소통 창구를 피드백 시스템과 어휘 분리 ([#692](https://github.com/skku-amang/main/issues/692)).
 - **2026-05-05**: 본 파일 신설. 피드백 시스템 도메인 추가 (곡/녹음본/피드백/피드백 작성자/Pay-to-vote/공연 라이프사이클). 회장·기장 명확 분리.

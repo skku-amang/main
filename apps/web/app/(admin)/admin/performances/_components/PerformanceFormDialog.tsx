@@ -17,18 +17,32 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
+import { PerformanceCategory } from "@repo/database/enums"
 import {
   getPerformanceStage,
+  INSTAGRAM_POST_URL_MESSAGE,
+  isValidInstagramPostUrl,
+  isValidYoutubePlaylistUrl,
   Performance,
-  PERFORMANCE_STAGE_LABEL
+  PERFORMANCE_CATEGORY_LABEL,
+  PERFORMANCE_STAGE_LABEL,
+  YOUTUBE_PLAYLIST_URL_MESSAGE
 } from "@repo/shared-types"
 
 // Admin용 간소화 스키마 (posterImage 파일 업로드 제외)
@@ -36,6 +50,21 @@ const AdminPerformanceSchema = z.object({
   name: z.string().min(1, "공연 이름은 필수입니다."),
   description: z.string().nullable().optional(),
   location: z.string().nullable().optional(),
+  category: z.nativeEnum(PerformanceCategory),
+  youtubePlaylistUrl: z
+    .string()
+    .refine((v) => !v || isValidYoutubePlaylistUrl(v), {
+      message: YOUTUBE_PLAYLIST_URL_MESSAGE
+    })
+    .nullable()
+    .optional(),
+  instagramPostUrl: z
+    .string()
+    .refine((v) => !v || isValidInstagramPostUrl(v), {
+      message: INSTAGRAM_POST_URL_MESSAGE
+    })
+    .nullable()
+    .optional(),
   startAt: z.string().nullable().optional(),
   endAt: z.string().nullable().optional(),
   recruitStartAt: z.string().nullable().optional(),
@@ -56,6 +85,9 @@ export const toPerformancePayload = (data: AdminPerformanceForm) => ({
   name: data.name,
   description: data.description,
   location: data.location,
+  category: data.category,
+  youtubePlaylistUrl: data.youtubePlaylistUrl || null,
+  instagramPostUrl: data.instagramPostUrl || null,
   startAt: toDate(data.startAt),
   endAt: toDate(data.endAt),
   recruitStartAt: toDate(data.recruitStartAt),
@@ -106,6 +138,9 @@ const emptyForm: AdminPerformanceForm = {
   name: "",
   description: null,
   location: null,
+  category: PerformanceCategory.REGULAR,
+  youtubePlaylistUrl: null,
+  instagramPostUrl: null,
   startAt: null,
   endAt: null,
   recruitStartAt: null,
@@ -151,6 +186,9 @@ export function PerformanceFormDialog({
         name: editingPerformance.name,
         description: editingPerformance.description,
         location: editingPerformance.location,
+        category: editingPerformance.category,
+        youtubePlaylistUrl: editingPerformance.youtubePlaylistUrl,
+        instagramPostUrl: editingPerformance.instagramPostUrl,
         startAt: toDatetimeLocal(editingPerformance.startAt),
         endAt: toDatetimeLocal(editingPerformance.endAt),
         recruitStartAt: toDatetimeLocal(editingPerformance.recruitStartAt),
@@ -241,6 +279,79 @@ export function PerformanceFormDialog({
                   <FormControl>
                     <Input {...field} value={field.value ?? ""} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>구분</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {Object.values(PerformanceCategory).map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {PERFORMANCE_CATEGORY_LABEL[category]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>
+                    공연 목록의 지난 공연은 정기·방학 공연만 먼저 보여요.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="youtubePlaylistUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>공연 영상 재생목록</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="url"
+                      placeholder="https://www.youtube.com/playlist?list=..."
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    넣으면 공연 화면에 &apos;공연 영상 보기&apos; 버튼이 생겨요.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="instagramPostUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>인스타 공지 게시물</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="url"
+                      placeholder="https://www.instagram.com/p/..."
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    넣으면 공연 화면에 &apos;인스타 공지 보기&apos; 버튼이
+                    생겨요.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

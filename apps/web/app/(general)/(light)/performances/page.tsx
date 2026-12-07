@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 import PerformanceListClient from "./_components/PerformanceListClient"
 
@@ -10,5 +11,9 @@ export const metadata: Metadata = {
 }
 
 export default function PerformancesPage() {
-  return <PerformanceListClient />
+  return (
+    <Suspense>
+      <PerformanceListClient />
+    </Suspense>
+  )
 }

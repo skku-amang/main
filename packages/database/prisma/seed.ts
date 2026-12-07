@@ -6,7 +6,8 @@ import {
   seedUsers,
   seedEquipment,
   seedTeam,
-  seedEquipmentRental
+  seedEquipmentRental,
+  seedPerformanceArchive
 } from "./seeds"
 const prisma = new PrismaClient()
 
@@ -17,6 +18,7 @@ const seedMasterData = async () => {
   await seedSessions(prisma)
   await seedGenerations(prisma)
   await seedEquipment(prisma)
+  await seedPerformanceArchive(prisma)
   console.log("Master data seeding finished.")
 }
 
@@ -27,6 +29,7 @@ const seedTestData = async () => {
   await seedUsers(prisma)
   await seedPerformance(prisma)
   await seedTeam(prisma)
+  await seedPerformanceArchive(prisma)
   await seedEquipment(prisma)
   await seedEquipmentRental(prisma)
   console.log("Test data seeding finished.")

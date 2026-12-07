@@ -1,4 +1,8 @@
-import { mapPerformance, mapPerformances } from "@/hooks/api/mapper"
+import {
+  mapPerformance,
+  mapPerformanceDetail,
+  mapPerformances
+} from "@/hooks/api/mapper"
 import { createMutationHook, createQueryHook } from "@/hooks/useCustomQuery"
 import ApiClient from "@repo/api-client"
 import { GetPerformancesQuery } from "@repo/shared-types"
@@ -17,7 +21,7 @@ export const usePerformances = createQueryHook(
 export const usePerformance = createQueryHook(
   ApiClient.prototype.getPerformanceById,
   (performanceId: number) => ["performance", performanceId],
-  mapPerformance
+  mapPerformanceDetail
 )
 
 export const useUpdatePerformance = createMutationHook(
