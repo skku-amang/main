@@ -3,7 +3,9 @@
 [![CI](https://github.com/skku-amang/main/actions/workflows/ci.yml/badge.svg)](https://github.com/skku-amang/main/actions/workflows/ci.yml)
 [![docs-lint](https://github.com/skku-amang/main/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/skku-amang/main/actions/workflows/docs-lint.yml)
 
-성균관대학교 밴드 동아리 **아망**의 공연 팀 모집과 동아리방 예약을 처리하는 웹 서비스입니다. 2026년 1월부터 부원들이 실제로 쓰고 있습니다.
+성균관대학교 밴드 동아리 **아망**의 공연 팀 모집과 동아리방 예약을 처리하는 웹 서비스입니다. 2026년 1월부터 부원들이 실제로 쓰고 있고, 2026년 정기공연 두 번의 팀 모집을 이 서비스로 치렀습니다.
+
+[manamana32321](https://github.com/manamana32321)이 2024년에 팀을 만들어 시작했고, 2026년 4월부터는 AI 코딩 에이전트와 함께 혼자 개발·운영합니다 ([만든 사람들](#만든-사람들)).
 
 **<https://amang.json-server.win>**: 가입 후 운영진 승인이 필요해 부원만 들어갈 수 있습니다. 화면은 아래 스크린샷으로 대신합니다.
 
@@ -23,13 +25,13 @@
 | ------------- | -------------------------------------------------------- |
 | 가입한 부원   | 105명 (첫 가입 2026-01-26)                               |
 | 공연 팀       | 74개 (2026년 1학기 35, 2학기 39) · 팀에 참여한 부원 75명 |
-| 동아리방 예약 | 574건 · 예약한 부원 70명                                 |
+| 동아리방 예약 | 574건 · 예약한 부원 70명 · 최근 한 달(2026-11) 105건     |
 
 ## 만든 이유
 
 - 공연 팀 모집과 동아리방 예약이 구글 시트와 단체 카톡방으로 돌아갔고, 간부가 매년 바뀌면서 운영 방식도 매년 처음부터 다시 만들어졌습니다.
 - 2024년 첫 버전(Next.js + Django)은 배포까지 가지 못해 아무도 쓰지 못했습니다.
-- 그래서 "부원이 실제로 쓰는 것"을 기준으로 다시 만들어 2026년 1월부터 운영하고 있고, 두 번의 정기공연 팀 모집을 이 서비스로 치렀습니다.
+- 그래서 "부원이 실제로 쓰는 것"을 기준으로 다시 만들어 2026년 1월부터 운영하고 있습니다.
 
 ## 주요 기능
 
@@ -46,6 +48,8 @@
 
 - 가입 승인, 공연·팀·기수·세션·장비 관리
 - 피드백 현황: 어느 팀이 아직 피드백을 안 했는지 확인
+
+녹음본 피드백과 피드백 현황은 2027년 1학기 정기공연부터 쓸 예정이라 아직 사용 기록이 없습니다.
 
 ## 아키텍처
 
@@ -98,9 +102,9 @@ flowchart TB
 
 **5. 프론트와 백엔드가 같은 타입을 쓰게 함**
 
-첫 버전은 Next.js와 Django가 요청·응답 모양을 따로 관리해, 한쪽만 바뀌면 화면이 조용히 깨졌습니다. 그래서 2025년 7월부터 NestJS 모노레포로 옮기고, zod 스키마([`@repo/shared-types`](packages/shared-types/))를 프론트 폼 검증과 백엔드 요청 검증에 같이 쓰고, 공통 API 클라이언트([`@repo/api-client`](packages/api-client/))가 에러까지 타입으로 돌려주게 했습니다. 이제 요청 모양이 바뀌면 양쪽 검증이 같이 바뀌고, 응답 타입도 한 패키지에서 가져다 써서 정의가 두 곳으로 갈라지지 않습니다. 다만 서버 응답을 실행 중에 검증하지는 않습니다.
+첫 버전은 Next.js와 Django가 요청·응답 모양을 따로 관리해, 한쪽만 바뀌면 화면이 조용히 깨졌습니다. 그래서 2025년 7월부터 NestJS 모노레포로 옮기고, zod 스키마([`@repo/shared-types`](packages/shared-types/))를 프론트 폼 검증과 백엔드 요청 검증에 같이 쓰고, 공통 API 클라이언트([`@repo/api-client`](packages/api-client/))가 에러까지 타입으로 돌려주게 했습니다. 이제 요청 모양이 바뀌면 양쪽 검증이 같이 바뀌고, 응답 타입도 한 패키지에서 가져다 써서 정의가 두 곳으로 갈라지지 않습니다. 다만 서버 응답을 실행 중에 검증하지는 않습니다. 팀으로 일하던 때의 일이라, zod 스키마는 주로 백엔드를 맡은 [nhjbest22](https://github.com/nhjbest22)가, API 클라이언트는 둘이 같이 만들었습니다.
 
-모바일 예약 화면은 운영진 의견을 받아 하단 탭바([#693](https://github.com/skku-amang/main/pull/693)), 날짜별 예약 양 표시([#710](https://github.com/skku-amang/main/pull/710)), 30분 칸 고르기([#964](https://github.com/skku-amang/main/pull/964)) 순으로 다듬었습니다.
+운영진 회의에서 나온 말로 작게 고친 것도 있습니다. 모바일에서 그 시간대가 이미 예약됐는지 확인하기 어렵다는 말에는 하단 탭바([#693](https://github.com/skku-amang/main/pull/693)), 날짜별 예약 양 표시([#710](https://github.com/skku-amang/main/pull/710)), 30분 칸 고르기([#964](https://github.com/skku-amang/main/pull/964)) 순으로 예약 화면을 다듬었습니다. 팀 CSV에 세션별 명단이 없어 손으로 다시 채운다는 말에는 어디에 쓰는지(정산, 참여자 명단 대조)를 먼저 확인하고, 운영진이 쓰던 시트와 같은 칸 모양으로 넣었습니다 ([#540](https://github.com/skku-amang/main/pull/540)).
 
 다른 결정 기록: [ADR 목록](docs/explanation/adr/) (웹 푸시, 메일 발송 등) · [설계 문서](docs/explanation/design/) (녹음본 피드백, 알림 등)
 
@@ -120,8 +124,10 @@ flowchart TB
 
 - **2024-08 ~** 4인 팀으로 첫 버전 시작 (Next.js + Django). 융합연구학점제 장려상 (2024-12). 함께한 사람: [youngjjju](https://github.com/youngjjju), [EddieDawn](https://github.com/EddieDawn)
 - **2025-07 ~ 2026-04** NestJS 모노레포로 다시 만들고 2026-01 운영 시작. 백엔드 [nhjbest22](https://github.com/nhjbest22), 디자인 [ssukim12](https://github.com/ssukim12), 기획 yungs
-- **2026-04 ~** [manamana32321](https://github.com/manamana32321) 혼자 개발·운영 (기획·디자인·프론트·백엔드·인프라)
+- **2026-04 ~** [manamana32321](https://github.com/manamana32321) 혼자 AI 코딩 에이전트와 함께 개발·운영 (기획·디자인·프론트·백엔드·인프라)
 - **2026-11 ~** 간담회에서 부원 1명이 합류
+
+2026년 4월 이후 커밋 대부분은 AI 코딩 에이전트(Claude Code)와 같이 썼고, 커밋에 `Co-Authored-By`로 남아 있습니다. 무엇을 만들고 무엇을 미룰지, 설계 결정([ADR](docs/explanation/adr/)), 머지와 production 승격은 사람이 정합니다. AI가 같은 기준으로 일하도록 용어·규칙·설계를 레포 문서([AGENTS.md](AGENTS.md), [`docs/`](docs/))로 관리합니다.
 
 팀 분담 기록은 [docs/explanation/team.md](docs/explanation/team.md)에 있습니다.
 
