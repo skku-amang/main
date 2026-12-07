@@ -14,7 +14,7 @@ catalog:
   # React — web, ui
   react: ^19.3.1
   react-dom: ^19.3.1
-  "@types/react": ^19.3.0
+  "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
 
   # 도메인 공용 — api/database, web/api-client, types/web/api
