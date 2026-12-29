@@ -16,7 +16,7 @@
 - 한 공연 안에 다수의 Team
 - 구분(`PerformanceCategory`): 정기공연(`REGULAR`) / 방학·연합공연(`VACATION`) / 학교 행사(`CAMPUS_EVENT`, 학교·학과 행사 무대) / 그 밖의 공연(`OTHER`, OB 공연 등). 공연 목록의 지난 공연은 처음에 정기·방학 공연만 보여 준다
 - 기록 링크: 공연 영상 유튜브 재생목록(`youtubePlaylistUrl`), 인스타 공지 게시물(`instagramPostUrl`). 홈페이지가 생기기 전 공연은 팀 기록 없이 이 링크로만 남는다
-- 시각 미확인(`isStartTimeUnknown` / `isEndTimeUnknown`): 기록을 못 찾아 시각을 짐작으로 넣은 공연. 화면엔 "시각 미확인" 또는 "17:00 ~ 미확인"으로 보인다. 단계 계산에는 짐작한 시각을 그대로 쓴다
+- 시각 미확인: 기록을 못 찾은 시각은 한국 시각 00:00으로 넣는다 (시작은 그날, 끝은 다음날 00:00 — 끝이 시작보다 앞이면 안 되므로). 화면엔 "시각 미확인" 또는 "17:00 ~ 미확인"으로 보인다 (`isUnknownPerformanceTime`)
 
 ### Team / 팀
 

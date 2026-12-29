@@ -25,8 +25,6 @@ export const PerformanceObjectSchema = z.object({
   image: z.string().nullable().optional(),
   location: safeNullableString({ max: 200 }),
   category: z.nativeEnum(PerformanceCategory).optional(),
-  isStartTimeUnknown: z.boolean().optional(),
-  isEndTimeUnknown: z.boolean().optional(),
   youtubePlaylistUrl: optionalLink(
     isValidYoutubePlaylistUrl,
     YOUTUBE_PLAYLIST_URL_MESSAGE

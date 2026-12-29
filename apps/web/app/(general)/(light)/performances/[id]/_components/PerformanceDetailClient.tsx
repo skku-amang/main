@@ -16,7 +16,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import ROUTES from "@/constants/routes"
 import { usePerformance } from "@/hooks/api/usePerformance"
 import { useNotificationSubjectRead } from "@/hooks/useNotificationSubjectRead"
-import { getPerformanceStage } from "@repo/shared-types"
+import {
+  getPerformanceStage,
+  isUnknownPerformanceTime
+} from "@repo/shared-types"
 
 import PerformanceAdminActions from "./PerformanceAdminActions"
 
@@ -136,6 +139,7 @@ const PerformanceDetailClient = () => {
               <InfoItem icon={<CalendarDays className="size-4 shrink-0" />}>
                 {formatDate(startDate)}
                 {endDate &&
+                  !isUnknownPerformanceTime(endDate) &&
                   startDate.toDateString() !== endDate.toDateString() &&
                   ` ~ ${formatDate(endDate)}`}
               </InfoItem>
@@ -143,13 +147,13 @@ const PerformanceDetailClient = () => {
 
             {startDate && (
               <InfoItem icon={<Clock className="size-4 shrink-0" />}>
-                {performance.isStartTimeUnknown ? (
+                {isUnknownPerformanceTime(startDate) ? (
                   "시각 미확인"
                 ) : (
                   <>
                     {formatTime(startDate)}
                     {endDate &&
-                      ` ~ ${performance.isEndTimeUnknown ? "미확인" : formatTime(endDate)}`}
+                      ` ~ ${isUnknownPerformanceTime(endDate) ? "미확인" : formatTime(endDate)}`}
                   </>
                 )}
               </InfoItem>
