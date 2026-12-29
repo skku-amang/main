@@ -1,25 +1,48 @@
 import { describe, expect, it } from "vitest"
 import { UpdatePerformanceSchema } from "./update-performance.schema"
 
-const parse = (data: Record<string, unknown>) =>
-  UpdatePerformanceSchema.safeParse(data)
+const parsePlaylist = (youtubePlaylistUrl: unknown) =>
+  UpdatePerformanceSchema.safeParse({ youtubePlaylistUrl })
 
-describe.each(["youtubePlaylistUrl", "instagramPostUrl"])("%s", (key) => {
-  it("http·https 주소를 받는다", () => {
-    const url = "https://youtu.be/I8xfNP2_sus?list=PLOaTo0hr14hM"
-    expect(parse({ [key]: url }).data?.[key as "youtubePlaylistUrl"]).toBe(url)
+describe("youtubePlaylistUrl", () => {
+  it("유튜브 재생목록 주소를 받는다", () => {
+    const url = "https://www.youtube.com/playlist?list=PLOaTo0hr14hM"
+    expect(parsePlaylist(url).data?.youtubePlaylistUrl).toBe(url)
   })
 
-  it("javascript: 주소는 거절한다", () => {
-    expect(parse({ [key]: "javascript:alert(1)" }).success).toBe(false)
-  })
-
-  it("주소가 아닌 글자는 거절한다", () => {
-    expect(parse({ [key]: "PLOaTo0hr14hM" }).success).toBe(false)
+  it("재생목록이 아닌 영상 주소는 거절한다", () => {
+    expect(
+      parsePlaylist("https://www.youtube.com/watch?v=J9leUoU96KU").success
+    ).toBe(false)
   })
 
   it("빈 문자열은 링크를 지우는 것으로 보고 null로 바꾼다", () => {
-    expect(parse({ [key]: "" }).data?.[key as "youtubePlaylistUrl"]).toBeNull()
+    expect(parsePlaylist("").data?.youtubePlaylistUrl).toBeNull()
+  })
+
+  it("null은 그대로 받는다", () => {
+    expect(parsePlaylist(null).data?.youtubePlaylistUrl).toBeNull()
+  })
+})
+
+const parse = (data: Record<string, unknown>) =>
+  UpdatePerformanceSchema.safeParse(data)
+
+describe("instagramPostUrl", () => {
+  it("인스타 게시물 주소를 받는다", () => {
+    const url = "https://www.instagram.com/p/DQqu88dEpua/"
+    expect(parse({ instagramPostUrl: url }).data?.instagramPostUrl).toBe(url)
+  })
+
+  it("프로필 주소는 거절한다", () => {
+    expect(
+      parse({ instagramPostUrl: "https://www.instagram.com/skku_amang/" })
+        .success
+    ).toBe(false)
+  })
+
+  it("빈 문자열은 null로 바꾼다", () => {
+    expect(parse({ instagramPostUrl: "" }).data?.instagramPostUrl).toBeNull()
   })
 })
 
