@@ -10,13 +10,6 @@ export const PERFORMANCE_CATEGORY_LABEL: Record<PerformanceCategory, string> = {
   OTHER: "그 밖의 공연"
 }
 
-/**
- * 기록을 못 찾은 공연 시각은 한국 시각 00:00으로 넣는다 (시작은 그날, 끝은 다음날 00:00).
- * 한국 시각 00:00 = UTC 15:00
- */
-export const isUnknownPerformanceTime = (date: Date) =>
-  date.getUTCHours() === 15 && date.getUTCMinutes() === 0
-
 export const performanceFindOneInclude = {
   teams: {
     include: {

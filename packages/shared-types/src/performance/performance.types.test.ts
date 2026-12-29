@@ -6,7 +6,6 @@ import {
   isTeamContentOpen,
   isMemberMaskedStage,
   isTeamRosterOpen,
-  isUnknownPerformanceTime,
   PERFORMANCE_STAGES
 } from "./performance.types"
 
@@ -222,22 +221,5 @@ describe("validatePerformanceSchedule", () => {
         endAt: d("2026-11-01")
       })
     ).toBe("종료 일시는 시작 일시보다 이후여야 합니다.")
-  })
-})
-
-describe("isUnknownPerformanceTime", () => {
-  it("한국 시각 00:00이면 미확인", () => {
-    expect(
-      isUnknownPerformanceTime(new Date("2013-11-30T00:00:00+09:00"))
-    ).toBe(true)
-  })
-
-  it("그 밖의 시각은 확인된 시각", () => {
-    expect(
-      isUnknownPerformanceTime(new Date("2024-08-11T17:00:00+09:00"))
-    ).toBe(false)
-    expect(
-      isUnknownPerformanceTime(new Date("2024-08-11T00:30:00+09:00"))
-    ).toBe(false)
   })
 })

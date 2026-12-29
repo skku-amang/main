@@ -133,12 +133,12 @@ enum PerformanceCategory {
 model Performance {
   id Int @id @default(autoincrement())
 
-  name               String // 공연 이름
-  description        String? // 공연 설명
-  image              String? // 대표 이미지 URL
-  location           String? // 공연 장소
-  startAt            DateTime? // 공연 시작 일시
-  endAt              DateTime? // 공연 종료 일시
+  name        String // 공연 이름
+  description String? // 공연 설명
+  image       String? // 대표 이미지 URL
+  location    String? // 공연 장소
+  startAt     DateTime? // 공연 시작 일시
+  endAt       DateTime? // 공연 종료 일시
 
   category           PerformanceCategory @default(REGULAR) // 공연 구분 (목록 거르기용)
   youtubePlaylistUrl String? // 공연 영상 유튜브 재생목록 URL
