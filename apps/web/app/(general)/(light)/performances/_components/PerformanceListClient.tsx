@@ -85,7 +85,7 @@ const Section = ({
 const PerformanceListSkeleton = () => (
   <>
     <Skeleton className="mb-8 aspect-video w-full rounded-xl md:w-1/2" />
-    <div className="grid gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
+    <div className="grid gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
       {[0, 1, 2].map((i) => (
         <Skeleton key={i} className="h-20 rounded-xl md:h-64" />
       ))}
@@ -174,7 +174,7 @@ const PerformanceSections = ({
 
       {ongoing.length > 0 && (
         <Section title="진행 중">
-          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm md:grid md:grid-cols-3 md:gap-5 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none xl:grid-cols-4">
+          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm md:grid md:grid-cols-3 md:gap-5 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none lg:grid-cols-4">
             {ongoing.map((p) => (
               <PastPerformanceCard
                 key={p.id}
@@ -199,7 +199,7 @@ const PerformanceSections = ({
               고른 구분의 지난 공연이 없어요.
             </p>
           )}
-          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm md:grid md:grid-cols-3 md:gap-5 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none xl:grid-cols-4">
+          <div className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm md:grid md:grid-cols-3 md:gap-5 md:divide-y-0 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none lg:grid-cols-4">
             {shownPast.map((p) => (
               <PastPerformanceCard
                 key={p.id}
