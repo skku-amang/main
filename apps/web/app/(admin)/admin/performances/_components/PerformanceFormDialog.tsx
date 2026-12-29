@@ -36,13 +36,11 @@ import { cn } from "@/lib/utils"
 import { PerformanceCategory } from "@repo/database/enums"
 import {
   getPerformanceStage,
-  INSTAGRAM_POST_URL_MESSAGE,
-  isValidInstagramPostUrl,
-  isValidYoutubePlaylistUrl,
+  isWebUrl,
   Performance,
   PERFORMANCE_CATEGORY_LABEL,
   PERFORMANCE_STAGE_LABEL,
-  YOUTUBE_PLAYLIST_URL_MESSAGE
+  WEB_URL_MESSAGE
 } from "@repo/shared-types"
 
 // Admin용 간소화 스키마 (posterImage 파일 업로드 제외)
@@ -53,16 +51,12 @@ const AdminPerformanceSchema = z.object({
   category: z.nativeEnum(PerformanceCategory),
   youtubePlaylistUrl: z
     .string()
-    .refine((v) => !v || isValidYoutubePlaylistUrl(v), {
-      message: YOUTUBE_PLAYLIST_URL_MESSAGE
-    })
+    .refine((v) => !v || isWebUrl(v), { message: WEB_URL_MESSAGE })
     .nullable()
     .optional(),
   instagramPostUrl: z
     .string()
-    .refine((v) => !v || isValidInstagramPostUrl(v), {
-      message: INSTAGRAM_POST_URL_MESSAGE
-    })
+    .refine((v) => !v || isWebUrl(v), { message: WEB_URL_MESSAGE })
     .nullable()
     .optional(),
   startAt: z.string().nullable().optional(),

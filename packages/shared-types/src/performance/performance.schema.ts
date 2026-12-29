@@ -1,23 +1,28 @@
 import { PerformanceCategory } from "@repo/database/enums"
 import z from "zod"
 import { safeString, safeNullableString } from "../constants/sanitization"
-import { isValidYoutubePlaylistUrl } from "../team/youtube"
-import { isValidInstagramPostUrl } from "./instagram"
+
+// 링크 버튼의 href로 들어가므로 javascript: 같은 주소를 막는다
+export const isWebUrl = (url: string): boolean => {
+  try {
+    const { protocol } = new URL(url)
+    return protocol === "https:" || protocol === "http:"
+  } catch {
+    return false
+  }
+}
+
+export const WEB_URL_MESSAGE =
+  "http:// 또는 https://로 시작하는 주소를 넣어 주세요."
 
 // 운영진 표에서 칸을 비우면 ""가 오므로 링크를 지우는 것으로 본다
-const optionalLink = (isValid: (url: string) => boolean, message: string) =>
-  z
-    .union([
-      z.literal("").transform(() => null),
-      z.string().trim().refine(isValid, { message })
-    ])
-    .nullable()
-    .optional()
-
-export const YOUTUBE_PLAYLIST_URL_MESSAGE =
-  "유튜브 재생목록 주소를 넣어 주세요. (주소에 list=가 있어야 해요)"
-export const INSTAGRAM_POST_URL_MESSAGE =
-  "인스타그램 게시물 주소를 넣어 주세요. (instagram.com/p/...)"
+const optionalLink = z
+  .union([
+    z.literal("").transform(() => null),
+    z.string().trim().refine(isWebUrl, { message: WEB_URL_MESSAGE })
+  ])
+  .nullable()
+  .optional()
 
 export const PerformanceObjectSchema = z.object({
   name: safeString({ max: 100, message: "공연 이름은 필수입니다." }),
@@ -25,14 +30,8 @@ export const PerformanceObjectSchema = z.object({
   image: z.string().nullable().optional(),
   location: safeNullableString({ max: 200 }),
   category: z.nativeEnum(PerformanceCategory).optional(),
-  youtubePlaylistUrl: optionalLink(
-    isValidYoutubePlaylistUrl,
-    YOUTUBE_PLAYLIST_URL_MESSAGE
-  ),
-  instagramPostUrl: optionalLink(
-    isValidInstagramPostUrl,
-    INSTAGRAM_POST_URL_MESSAGE
-  ),
+  youtubePlaylistUrl: optionalLink,
+  instagramPostUrl: optionalLink,
   startAt: z.coerce.date().nullable().optional(),
   endAt: z.coerce.date().nullable().optional(),
   recruitStartAt: z.coerce.date().nullable().optional(),
