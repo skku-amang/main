@@ -14,9 +14,9 @@ const optionalLink = (isValid: (url: string) => boolean, message: string) =>
     .nullable()
     .optional()
 
-export const YOUTUBE_PLAYLIST_URL_MESSAGE =
+const YOUTUBE_PLAYLIST_URL_MESSAGE =
   "유튜브 재생목록 주소를 넣어 주세요. (주소에 list=가 있어야 해요)"
-export const INSTAGRAM_POST_URL_MESSAGE =
+const INSTAGRAM_POST_URL_MESSAGE =
   "인스타그램 게시물 주소를 넣어 주세요. (instagram.com/p/...)"
 
 export const PerformanceObjectSchema = z.object({
