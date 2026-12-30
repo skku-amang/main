@@ -1,8 +1,9 @@
 import { PrismaClient } from "../../generated/prisma"
+import { NOT_ARCHIVE } from "./data/performance-archive"
 import { getDate } from "./utils"
 
 export const seedPerformance = async (prisma: PrismaClient) => {
-  const existing = await prisma.performance.count()
+  const existing = await prisma.performance.count({ where: NOT_ARCHIVE })
   if (existing > 0) {
     console.log("Performances already seeded, skipping.")
     return

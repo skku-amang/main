@@ -4,7 +4,8 @@ import {
   isValidYoutubeUrl,
   getYoutubeUrl,
   getYoutubeEmbedUrl,
-  getYoutubeThumbnailUrl
+  getYoutubeThumbnailUrl,
+  extractYoutubePlaylistId
 } from "./youtube"
 
 describe("extractYoutubeVideoId", () => {
@@ -182,5 +183,65 @@ describe("getYoutubeThumbnailUrl", () => {
     expect(getYoutubeThumbnailUrl("J9leUoU96KU")).toBe(
       "https://img.youtube.com/vi/J9leUoU96KU/sddefault.jpg"
     )
+  })
+})
+
+describe("extractYoutubePlaylistId", () => {
+  it("웹 주소가 아니면 null을 반환한다", () => {
+    expect(
+      extractYoutubePlaylistId(
+        "ftp://www.youtube.com/playlist?list=PLOaTo0hr14hM"
+      )
+    ).toBeNull()
+  })
+
+  it("재생목록 페이지 URL에서 재생목록 ID를 추출한다", () => {
+    expect(
+      extractYoutubePlaylistId(
+        "https://www.youtube.com/playlist?list=PLrLPPXoZOFd06hsSgyfB9AMf8K87gxul8"
+      )
+    ).toBe("PLrLPPXoZOFd06hsSgyfB9AMf8K87gxul8")
+  })
+
+  it("짧은 형식의 재생목록 ID도 받는다", () => {
+    expect(
+      extractYoutubePlaylistId(
+        "https://youtube.com/playlist?list=PLOaTo0hr14hM&si=abc"
+      )
+    ).toBe("PLOaTo0hr14hM")
+  })
+
+  it("재생목록 안의 영상 URL에서 재생목록 ID를 추출한다", () => {
+    expect(
+      extractYoutubePlaylistId(
+        "https://m.youtube.com/watch?v=I8xfNP2_sus&list=PLOaTo0hr14hM&index=1"
+      )
+    ).toBe("PLOaTo0hr14hM")
+  })
+
+  it("list가 없는 영상 URL은 null을 반환한다", () => {
+    expect(
+      extractYoutubePlaylistId("https://www.youtube.com/watch?v=J9leUoU96KU")
+    ).toBeNull()
+  })
+
+  it("유튜브가 아닌 주소는 null을 반환한다", () => {
+    expect(
+      extractYoutubePlaylistId(
+        "https://example.com/playlist?list=PLOaTo0hr14hM"
+      )
+    ).toBeNull()
+  })
+
+  it("ID에 허용되지 않는 문자가 있으면 null을 반환한다", () => {
+    expect(
+      extractYoutubePlaylistId(
+        "https://www.youtube.com/playlist?list=<script>alert(1)</script>"
+      )
+    ).toBeNull()
+  })
+
+  it("URL이 아니면 null을 반환한다", () => {
+    expect(extractYoutubePlaylistId("PLOaTo0hr14hM")).toBeNull()
   })
 })

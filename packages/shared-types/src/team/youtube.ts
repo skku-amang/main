@@ -36,6 +36,27 @@ export function extractYoutubeVideoId(url: string): string | null {
   }
 }
 
+// 예전 34자 형식(PLxxxx...)과 최근의 짧은 형식(PLOaTo0hr14hM)이 섞여 있다
+const PLAYLIST_ID_REGEX = /^[A-Za-z0-9_-]{10,64}$/
+
+/** 재생목록 페이지나 재생목록 안의 영상 URL에서 재생목록 ID를 추출. 실패 시 null 반환 */
+export function extractYoutubePlaylistId(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null
+    if (!YOUTUBE_HOSTNAMES.has(parsed.hostname)) return null
+    const playlistId = parsed.searchParams.get("list")
+    return playlistId && PLAYLIST_ID_REGEX.test(playlistId) ? playlistId : null
+  } catch {
+    return null
+  }
+}
+
+/** Zod용 YouTube 재생목록 URL 검증 함수 */
+export function isValidYoutubePlaylistUrl(url: string): boolean {
+  return extractYoutubePlaylistId(url) !== null
+}
+
 /** Zod용 YouTube URL 검증 함수 */
 export function isValidYoutubeUrl(url: string): boolean {
   return extractYoutubeVideoId(url) !== null
