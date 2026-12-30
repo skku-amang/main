@@ -126,7 +126,7 @@ export const PastPerformanceCard = ({
     <PosterImage
       alt={`${name} 포스터`}
       src={posterSrc}
-      className="aspect-[3/2] w-24 rounded-md md:w-full md:rounded-none"
+      className="aspect-[3/2] w-24 rounded-md md:aspect-[3/4] md:w-full md:rounded-none"
     />
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:p-4">
       <div className="flex min-w-0 items-center gap-2">
