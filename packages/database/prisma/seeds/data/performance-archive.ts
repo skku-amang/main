@@ -375,7 +375,7 @@ export const PERFORMANCE_ARCHIVE: ArchivePerformance[] = [
   },
   {
     name: "2019 아망 드링킹콘서트",
-    category: "VACATION",
+    category: "OTHER",
     startAt: "2019-09-28T17:30:00+09:00",
     endAt: "2019-09-28T17:30:00+09:00",
     location: "신촌 세시봉",
