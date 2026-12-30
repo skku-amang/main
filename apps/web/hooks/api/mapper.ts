@@ -4,6 +4,7 @@ import {
   EquipmentRental,
   EquipmentWithRentalLog,
   Performance,
+  PerformanceDetail,
   RentalDetail,
   Session,
   User
@@ -232,6 +233,11 @@ function createArrayConfigBasedMapper<
 // 각 모델별 매퍼 생성 - 이제 완전한 타입을 반환합니다
 export const mapPerformance = createConfigBasedMapper<
   Performance,
+  typeof TRANSFORM_CONFIGS.performance
+>(TRANSFORM_CONFIGS.performance)
+
+export const mapPerformanceDetail = createConfigBasedMapper<
+  PerformanceDetail,
   typeof TRANSFORM_CONFIGS.performance
 >(TRANSFORM_CONFIGS.performance)
 
