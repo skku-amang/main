@@ -5,7 +5,7 @@ export type { Performance }
 
 export const PERFORMANCE_CATEGORY_LABEL: Record<PerformanceCategory, string> = {
   REGULAR: "정기공연",
-  VACATION: "방학·연합공연",
+  VACATION: "방학공연",
   CAMPUS_EVENT: "학교 행사",
   OTHER: "기타"
 }

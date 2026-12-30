@@ -125,7 +125,7 @@ model Session {
 
 enum PerformanceCategory {
   REGULAR // 정기공연
-  VACATION // 방학·연합공연
+  VACATION // 방학공연
   CAMPUS_EVENT // 학교·학과 행사 무대
   OTHER // OB 공연 등 그 밖의 공연
 }
